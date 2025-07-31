@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum StatusPagamento {
+  PAGO
+  PENDENTE
+  ATRASADO
+  CANCELADO
+}
+
+model Empresa {
+  id          String    @id @default(uuid())
+  nome        String
+  email       String    @unique
+  senhaHash   String
+  clientes    Cliente[]
+}
+
+model Cliente {
+  id          String       @id @default(uuid())
+  empresaId   String
+  empresa     Empresa      @relation(fields: [empresaId], references: [id])
+  nome        String
+  email       String       @unique
+  senhaHash   String
+  segmento    String
+  produtos    Produto[]
+  leads       Lead[]
+  vendas      Venda[]
+  pagamentos  Pagamento[]
+  ativo       Boolean      @default(true)
+}
+
+model Produto {
+  id          String    @id @default(uuid())
+  clienteId   String
+  cliente     Cliente   @relation(fields: [clienteId], references: [id])
+  nome        String
+  categoria   String
+  preco       Float
+  status      String
+  vendas      Venda[]
+}
+
+model Lead {
+  id          String    @id @default(uuid())
+  clienteId   String
+  cliente     Cliente   @relation(fields: [clienteId], references: [id])
+  nome        String
+  whatsapp    String
+  interesse   String
+  status      String
+}
+
+model Venda {
+  id          String    @id @default(uuid())
+  produtoId   String
+  produto     Produto   @relation(fields: [produtoId], references: [id])
+  clienteId   String
+  cliente     Cliente   @relation(fields: [clienteId], references: [id])
+  data        DateTime  @default(now())
+}
+
+
+model Pagamento {
+  id            String          @id @default(uuid())
+  clienteId     String
+  cliente       Cliente         @relation(fields: [clienteId], references: [id])
+  valorPago     Float
+  dataPagamento DateTime?       
+  dataVencimento DateTime
+  status        StatusPagamento
+}
